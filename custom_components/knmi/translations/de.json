@@ -1,0 +1,172 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "KNMI-Wetter",
+                "description": "Deinen kostenlosen API-Schlüssel erhältst du hier: {weerlive_url}",
+                "data": {
+                    "api_key": "API-Schlüssel",
+                    "latitude": "Breitengrad",
+                    "longitude": "Längengrad",
+                    "name": "Name"
+                }
+            }
+        },
+        "error": {
+            "api_key": "Der eingegebene API-Schlüssel ist ungültig. Es kann bis zu 5 Minuten dauern, bis ein neuer API-Schlüssel aktiv ist.",
+            "daily_limit": "Das Tageslimit für den API-Schlüssel ist erreicht. Versuche es morgen erneut.",
+            "general": "Unbekannter Fehler beim Abrufen der Wetterdaten. Versuche es später erneut."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "scan_interval": "Abfrageintervall (Sekunden)"
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "sun": {
+                "name": "Sonne",
+                "state": {
+                    "on": "Über dem Horizont",
+                    "off": "Unter dem Horizont"
+                },
+                "state_attributes": {
+                    "sunrise": {
+                        "name": "Sonnenaufgang"
+                    },
+                    "sunset": {
+                        "name": "Sonnenuntergang"
+                    },
+                    "sun_chance0": {
+                        "name": "Sonnenscheinwahrscheinlichkeit heute"
+                    },
+                    "sun_chance1": {
+                        "name": "Sonnenscheinwahrscheinlichkeit morgen"
+                    },
+                    "sun_chance2": {
+                        "name": "Sonnenscheinwahrscheinlichkeit übermorgen"
+                    }
+                }
+            },
+            "alarm": {
+                "name": "Warnung",
+                "state_attributes": {
+                    "title": {
+                        "name": "Titel"
+                    },
+                    "description": {
+                        "name": "Beschreibung"
+                    },
+                    "code": {
+                        "name": "Warnstufe",
+                        "state": {
+                            "groen": "Grün",
+                            "geel": "Gelb",
+                            "oranje": "Orange",
+                            "rood": "Rot"
+                        }
+                    },
+                    "next_code": {
+                        "name": "Nächste Warnstufe",
+                        "state": {
+                            "groen": "Grün",
+                            "geel": "Gelb",
+                            "oranje": "Orange",
+                            "rood": "Rot"
+                        }
+                    },
+                    "timestamp": {
+                        "name": "Nächste Warnung"
+                    }
+                }
+            }
+        },
+        "sensor": {
+            "dauwp": {
+                "name": "Taupunkt"
+            },
+            "gr": {
+                "name": "Sonneneinstrahlung"
+            },
+            "gtemp": {
+                "name": "Windchill"
+            },
+            "luchtd": {
+                "name": "Luftdruck"
+            },
+            "lv": {
+                "name": "Luftfeuchtigkeit"
+            },
+            "max_temp_today": {
+                "name": "Höchsttemperatur heute"
+            },
+            "max_temp_tomorrow": {
+                "name": "Höchsttemperatur morgen"
+            },
+            "min_temp_today": {
+                "name": "Tiefsttemperatur heute"
+            },
+            "min_temp_tomorrow": {
+                "name": "Tiefsttemperatur morgen"
+            },
+            "neersl_perc_dag_today": {
+                "name": "Niederschlag heute"
+            },
+            "neersl_perc_dag_tomorrow": {
+                "name": "Niederschlag morgen"
+            },
+            "plaats": {
+                "name": "Standort"
+            },
+            "rest_verz": {
+                "name": "Verbleibende API-Anfragen"
+            },
+            "samenv": {
+                "name": "Beschreibung"
+            },
+            "temp": {
+                "name": "Temperatur"
+            },
+            "timestamp": {
+                "name": "Letzte Aktualisierung"
+            },
+            "verw": {
+                "name": "Wettervorhersage"
+            },
+            "windkmh": {
+                "name": "Windgeschwindigkeit",
+                "state_attributes": {
+                    "bearing": {
+                        "name": "Windrichtung"
+                    },
+                    "degree": {
+                        "name": "Grad"
+                    },
+                    "beaufort": {
+                        "name": "Beaufort"
+                    },
+                    "knots": {
+                        "name": "Knoten"
+                    }
+                }
+            },
+            "wrschklr": {
+                "name": "Wettercode",
+                "state": {
+                    "groen": "Grün",
+                    "geel": "Gelb",
+                    "oranje": "Orange",
+                    "rood": "Rot"
+                }
+            },
+            "zicht": {
+                "name": "Sichtweite"
+            }
+        }
+    }
+}
