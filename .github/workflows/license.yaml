@@ -25,7 +25,7 @@ jobs:
         id: app
         uses: actions/create-github-app-token@v3.5.0
         with:
-          app-id: ${{ secrets.PR2D2_APP_ID }}
+          client-id: ${{ secrets.PR2D2_APP_ID }}
           private-key: ${{ secrets.PR2D2_APP_PRIVATE_KEY }}
 
       - name: Update license
