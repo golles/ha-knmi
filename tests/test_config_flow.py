@@ -10,7 +10,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.knmi.const import DOMAIN
-from weerlive import WeerliveAPIConnectionError, WeerliveAPIKeyError, WeerliveAPIRateLimitError
+from weerlive import (
+    WeerliveAPIConnectionError,
+    WeerliveAPIDecodeError,
+    WeerliveAPIKeyError,
+    WeerliveAPIRateLimitError,
+    WeerliveAPIRequestTimeoutError,
+    WeerliveAPIResponseError,
+)
 
 from . import get_mock_config_data, setup_integration, unload_integration
 
@@ -51,6 +58,9 @@ async def test_successful_config_flow(hass: HomeAssistant) -> None:
         (WeerliveAPIConnectionError, "general"),
         (WeerliveAPIKeyError, "api_key"),
         (WeerliveAPIRateLimitError, "daily_limit"),
+        (WeerliveAPIRequestTimeoutError, "general"),
+        (WeerliveAPIDecodeError, "general"),
+        (WeerliveAPIResponseError, "general"),
     ],
 )
 async def test_unsuccessful_config_flow(side_effect: Exception, error: str, hass: HomeAssistant, mock_weerlive_client: AsyncMock) -> None:

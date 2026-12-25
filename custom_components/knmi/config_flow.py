@@ -16,7 +16,7 @@ from homeassistant.const import CONF_API_KEY, CONF_LATITUDE, CONF_LONGITUDE, CON
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from weerlive import WeerliveApi, WeerliveAPIConnectionError, WeerliveAPIKeyError, WeerliveAPIRateLimitError
+from weerlive import WeerliveApi, WeerliveAPIError, WeerliveAPIKeyError, WeerliveAPIRateLimitError
 
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
 
@@ -54,12 +54,13 @@ class KnmiFlowHandler(ConfigFlow, domain=DOMAIN):
                     latitude,
                     longitude,
                 )
-            except WeerliveAPIConnectionError:
-                errors["base"] = "general"
             except WeerliveAPIKeyError:
                 errors["base"] = "api_key"
             except WeerliveAPIRateLimitError:
                 errors["base"] = "daily_limit"
+            except WeerliveAPIError:
+                # Connection, timeout, decode and other API response errors.
+                errors["base"] = "general"
             else:
                 if self.source == SOURCE_RECONFIGURE:
                     return self.async_update_reload_and_abort(
