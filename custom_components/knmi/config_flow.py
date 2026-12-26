@@ -73,14 +73,16 @@ class KnmiFlowHandler(ConfigFlow, domain=DOMAIN):
                     data=user_input,
                 )
 
-        default_data = {
+        # After an error, keep what the user entered instead of falling back to the defaults.
+        suggested_values = {
             CONF_NAME: self.hass.config.location_name,
             CONF_LATITUDE: self.hass.config.latitude,
             CONF_LONGITUDE: self.hass.config.longitude,
+            **user_input,
         }
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(CONFIG_SCHEMA, default_data),
+            data_schema=self.add_suggested_values_to_schema(CONFIG_SCHEMA, suggested_values),
             description_placeholders={
                 "weerlive_url": WEERLIVE_URL,
             },
