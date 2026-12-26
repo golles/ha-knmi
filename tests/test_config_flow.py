@@ -4,7 +4,7 @@ from collections.abc import Generator
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
 from homeassistant.const import CONF_API_KEY, CONF_LATITUDE, CONF_LONGITUDE, CONF_NAME, CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -22,6 +22,13 @@ from weerlive import (
 from . import get_mock_config_data, setup_integration, unload_integration
 
 MOCK_UPDATE_CONFIG = {CONF_SCAN_INTERVAL: 600}
+
+
+def get_suggested_values(result: ConfigFlowResult) -> dict[str, str | float]:
+    """Get the values that are prefilled in the form."""
+    schema = result["data_schema"]
+    assert schema is not None
+    return {str(key): key.description["suggested_value"] for key in schema.schema if key.description}
 
 
 @pytest.fixture(autouse=True, name="bypass_setup")
@@ -81,6 +88,44 @@ async def test_unsuccessful_config_flow(side_effect: Exception, error: str, hass
     # Check that the config flow returns the error
     assert result2["type"] == FlowResultType.FORM
     assert result2["errors"] == {"base": error}
+
+
+async def test_user_form_keeps_input_after_error(hass: HomeAssistant, mock_weerlive_client: AsyncMock) -> None:
+    """Test that the user form is prefilled with the defaults, and with the user input after an error."""
+    user_input = {**get_mock_config_data(), CONF_NAME: "Cabin", CONF_LATITUDE: 53.1, CONF_LONGITUDE: 6.2}
+    mock_weerlive_client.latitude_longitude.side_effect = WeerliveAPIConnectionError
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert get_suggested_values(result) == {
+        CONF_NAME: hass.config.location_name,
+        CONF_LATITUDE: hass.config.latitude,
+        CONF_LONGITUDE: hass.config.longitude,
+    }
+
+    result2 = await hass.config_entries.flow.async_configure(result["flow_id"], user_input=user_input)
+    assert result2["type"] == FlowResultType.FORM
+    assert result2["errors"] == {"base": "general"}
+    assert get_suggested_values(result2) == user_input
+
+
+async def test_reconfigure_form_keeps_input_after_error(hass: HomeAssistant, mock_weerlive_client: AsyncMock) -> None:
+    """Test that the reconfigure form keeps the user input after an error, and that a retry saves it."""
+    user_input = {**get_mock_config_data(), CONF_NAME: "Cabin", CONF_LATITUDE: 53.1, CONF_LONGITUDE: 6.2}
+    config_entry = await setup_integration(hass)
+    mock_weerlive_client.latitude_longitude.side_effect = WeerliveAPIConnectionError
+
+    result = await config_entry.start_reconfigure_flow(hass)
+    result2 = await hass.config_entries.flow.async_configure(result["flow_id"], user_input=user_input)
+    assert result2["type"] == FlowResultType.FORM
+    assert result2["errors"] == {"base": "general"}
+    assert get_suggested_values(result2) == user_input
+    assert config_entry.data == get_mock_config_data()
+
+    mock_weerlive_client.latitude_longitude.side_effect = None
+    result3 = await hass.config_entries.flow.async_configure(result["flow_id"], user_input=get_suggested_values(result2))
+    assert result3["type"] == FlowResultType.ABORT
+    assert result3["reason"] == "reconfigure_successful"
+    assert config_entry.data == user_input
 
 
 async def test_step_reconfigure(hass: HomeAssistant) -> None:
